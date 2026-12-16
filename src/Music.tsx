@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -188,13 +188,31 @@ function Timeline({ audio, playing }: { audio: HTMLAudioElement | null; playing:
   )
 }
 
-function Cover({ track }: { track: Track }) {
-  return track.artwork ? (
-    <img src={asset(track.artwork)} alt="" draggable={false} />
-  ) : (
-    <div className="fallback">
-      <Disc3 size="50%" />
-    </div>
+const grooves = (
+  <svg className="grooves" viewBox="-150 -150 300 300" aria-hidden="true">
+    {Array.from({ length: 36 }, (_, i) => (
+      <circle key={i} r={84 + i * 1.8} fill="none" stroke={i % 9 === 0 ? '#070707' : '#ffffff30'}
+        strokeWidth={i % 9 === 0 ? 1.6 : 0.7} />
+    ))}
+  </svg>
+)
+
+function RecordLabel({ track }: { track: Track }) {
+  const arc = useId()
+  const title = track.title.toUpperCase()
+  return (
+    <svg className="record-label" viewBox="-80 -80 160 160" aria-hidden="true">
+      <defs>
+        <path id={arc} d="M-58 0 A58 58 0 0 1 58 0" />
+      </defs>
+      <circle r="75" fill="none" stroke="currentColor" strokeOpacity=".42" />
+      <circle r="45" fill="none" stroke="currentColor" strokeOpacity=".42" />
+      <text textAnchor="middle" fontSize={Math.min(13, 255 / title.length)}>
+        <textPath href={'#' + arc} startOffset="50%">{title}</textPath>
+      </text>
+      {track.bpm && <text textAnchor="middle" fontSize="13" y="62">{` ${track.bpm} BPM`}</text>}
+      <circle r="6" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2" />
+    </svg>
   )
 }
 
@@ -304,7 +322,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
       <div
         className="carousel"
         role="group"
-        aria-label="Track covers"
+        aria-label="Vinyl records"
         aria-roledescription="carousel"
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -352,17 +370,18 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
           const active = offset === 0
           return (
             <button
-              className="sleeve"
+              className="record"
+              data-category={t.category}
               data-position={offset}
               key={count === 5 && Math.abs(offset) === 2 ? t.id + offset : t.id}
               ref={active ? center : undefined}
               tabIndex={active ? 0 : -1}
-              aria-label={active ? playLabel : 'Select ' + t.title}
+              aria-label={(active ? playLabel : 'Select ' + t.title) + (t.bpm ? ` ${t.bpm} BPM` : '')}
               onClick={() => (active ? toggle() : select(t.id))}
             >
-              <span className="disc peek" />
-              <span className="art">
-                <Cover track={t} />
+              <span className="disc vinyl">
+                {grooves}
+                <RecordLabel track={t} />
               </span>
               {active && (
                 <span className="cover-play">
@@ -410,7 +429,6 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
           {collection.map((t, i) => (
             <button key={t.id} aria-current={current === t} onClick={() => select(t.id)}>
               <span>{String(i + 1).padStart(2, '0')}</span>
-              <Cover track={t} />
               <strong>{t.title}</strong>
               <span>{t.category}</span>
               {t === current && <Disc3 size={18} />}

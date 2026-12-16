@@ -1,14 +1,13 @@
 # Music portfolio
 
-A static React, TypeScript and Vite site. Music, cover art and fonts are served locally. One HTML audio element plays only on request. The waveform is decorative and its progress follows the browser’s playback time.
+This static React, TypeScript and Vite portfolio serves its music and fonts locally. One HTML audio element plays on request. The browser uses the Web Audio API to draw the selected track’s waveform.
 
 ## Personalize
 
-Ask Codex to update `src/content.ts` with your name and email before sending the site to studios. The defaults are Soundfolio and hello@example.com. The project entries are themed collections, and the track titles and categories are suggestions based on source filenames.
-
-- Keep MP3s in `public/music/` and covers in `public/artwork/`. A track ID like `pink-skies` maps to matching .mp3 and .webp files.
-- Edit titles without changing IDs. The optional fourth argument to `track()` supports a description, project name (`project`), alternate audio and artwork paths, or `artwork: undefined` for a generic disc.
-- Keep at least one track. The first appears on initial load. Project entries link to the player by track ID. Update those references if removing music.
+- Edit the name, email, introduction, About text and tracks in `src/content.ts`.
+- A track ID like `pink-skies` maps to `public/music/pink-skies.mp3`. Keep IDs stable when changing display titles. The fourth argument to `track()` can include `bpm`, `description`, `project` and an alternate `audio` path.
+- Keep at least one track. The first appears on initial load. The record labels use the title and BPM automatically. No cover images are needed.
+- The accent color is set by `--accent` in `src/style.css`. The standalone mark in `public/artwork/mark.svg` uses the same color.
 
 ## Run locally
 

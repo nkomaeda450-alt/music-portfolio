@@ -4,9 +4,16 @@ import { asset, profile, tracks, type Category } from './content'
 import { Music } from './Music'
 import { HeroArt, Sticker } from './HeroArt'
 
+import { GameDev } from './GameDev'
+import { game } from './game'
+
+const isGame = new URLSearchParams(location.search).has('game')
+const home = location.href.split(/[?#]/)[0]
+const library = isGame ? game.soundtrack : tracks
+
 function Logo() {
   return (
-    <a className="logo" href="#top">
+    <a className="logo" href={isGame ? home : "#top"}>
       <img src={asset('artwork/mark.svg')} alt="" />
       {profile.name}
     </a>
@@ -46,8 +53,9 @@ function Header() {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="navigation" aria-label="Main" className={open ? 'open' : ''}>
-          <a href="#music">Music</a>
-          <a href="#about">About</a>
+          <a href={isGame ? home + '#music' : '#music'}>Music</a>
+          <a href={isGame ? '#top' : home + '?game'} aria-current={isGame ? 'page' : undefined}>Game Dev</a>
+          <a href={isGame ? home + '#about' : '#about'}>About</a>
           <a className="contact-link" href="#contact">
             Contact <ArrowUpRight size={18} />
           </a>
@@ -95,10 +103,10 @@ function Contact() {
 
 export function App() {
   const [category, setCategory] = useState<Category>('All')
-  const [current, setCurrent] = useState(tracks[0])
+  const [current, setCurrent] = useState(library[0])
   const [playing, setPlaying] = useState(false)
   function select(id: string) {
-    const track = tracks.find((t) => t.id === id)
+    const track = library.find((t) => t.id === id)
     if (!track || track === current) return
     setPlaying(false)
     setCurrent(track)
@@ -106,17 +114,18 @@ export function App() {
   function filter(c: Category) {
     setCategory(c)
     if (c !== 'All' && current.category !== c) {
-      const first = tracks.find((t) => t.category === c)
+      const first = library.find((t) => t.category === c)
       if (first) select(first.id)
     }
   }
   return (
     <div id="top">
-      <a className="skip" href="#music">
-        Skip to music
+      <a className="skip" href={isGame ? "#project" : "#music"}>
+        {isGame ? "Skip to project" : "Skip to music"}
       </a>
       <Header />
       <main>
+        {isGame ? <GameDev /> : (
         <section className="hero wrap">
           <div className="intro">
             <h1>
@@ -146,15 +155,17 @@ export function App() {
           </div>
           <HeroArt playing={playing} />
         </section>
-        <Music
+         )}
+        {current && <Music
+          soundtrack={isGame ? library : undefined}
           current={current}
           select={select}
           category={category}
           filter={filter}
           playing={playing}
           onPlaying={setPlaying}
-        />
-        <section id="about">
+        />}
+        {!isGame && <section id="about">
           <div className="wrap about-inner">
             <div>
               <h2>About Me</h2>
@@ -167,7 +178,7 @@ export function App() {
               <p>{profile.approach}</p>
             </div>
           </div>
-        </section>
+        </section>}
         <Contact />
       </main>
       <footer className="wrap">

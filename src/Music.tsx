@@ -9,6 +9,7 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react'
+import { game } from './game'
 import { asset, categories, tracks, type Category, type Track } from './content'
 
 function clock(seconds: number) {
@@ -197,7 +198,7 @@ const grooves = (
   </svg>
 )
 
-function RecordLabel({ track }: { track: Track }) {
+function RecordLabel({ track }: { track: Pick<Track, 'title' | 'bpm'> }) {
   const arc = useId()
   const title = track.title.toUpperCase()
   return (
@@ -216,7 +217,17 @@ function RecordLabel({ track }: { track: Track }) {
   )
 }
 
+export function SoundtrackRecord({ title }: { title: string }) {
+  return (
+    <div className="disc vinyl ost-record" aria-hidden="true">
+      {grooves}
+      <RecordLabel track={{ title }} />
+    </div>
+  )
+}
+
 interface MusicProps {
+  soundtrack?: Track[]
   current: Track
   select: (id: string) => void
   category: Category
@@ -225,7 +236,7 @@ interface MusicProps {
   onPlaying: (playing: boolean) => void
 }
 
-export function Music({ current, select, playing, onPlaying, category, filter }: MusicProps) {
+export function Music({ soundtrack, current, select, playing, onPlaying, category, filter }: MusicProps) {
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [error, setError] = useState('')
   const [list, setList] = useState(false)
@@ -234,7 +245,8 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
   const center = useRef<HTMLButtonElement>(null)
   const keyboardMove = useRef(false)
   const wheelTime = useRef(0)
-  const collection = tracks.filter((t) => category === 'All' || t.category === category)
+  const preview = !soundtrack && <small className="preview-label">Preview</small>
+  const collection = soundtrack ?? tracks.filter((t) => category === 'All' || t.category === category)
   const index = collection.indexOf(current)
   const count = collection.length
   const change = (step: number) => select(collection[(index + step + count) % count].id)
@@ -266,7 +278,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
     <section className="music" id="music" aria-labelledby="music-title">
       <div className="wrap music-header">
         <h2 id="music-title">
-          Selected Tracks
+          {soundtrack ? 'Original Soundtrack' : 'Selected Tracks'}
           <svg className="rays" viewBox="0 0 34 35" aria-hidden="true">
             <path
               d="M4 17L8 3 M13 21L25 9 M18 30L31 27"
@@ -276,7 +288,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
             />
           </svg>
         </h2>
-        <div className="filters" role="group" aria-label="Filter tracks">
+        {!soundtrack && <div className="filters" role="group" aria-label="Filter tracks">
           {categories
             .filter((c) => c === 'All' || tracks.some((t) => t.category === c))
             .map((c) => (
@@ -284,7 +296,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
                 {c}
               </button>
             ))}
-        </div>
+        </div>}
         <div className="switches">
           <button
             className="circle"
@@ -304,6 +316,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
           </button>
         </div>
       </div>
+      {soundtrack && <div className="wrap"><p className="soundtrack-note">{game.soundtrackNote}</p></div>}
       <audio
         ref={setAudio}
         src={asset(current.audio)}
@@ -394,7 +407,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
       </div>
       <div className="player wrap">
         <div aria-live="polite" aria-atomic="true">
-          <h3>{current.title}</h3>
+          <h3>{current.title}{preview}</h3>
           <p>
             {current.category}
             {current.bpm && ` · ${current.bpm} BPM`}
@@ -429,7 +442,7 @@ export function Music({ current, select, playing, onPlaying, category, filter }:
           {collection.map((t, i) => (
             <button key={t.id} aria-current={current === t} onClick={() => select(t.id)}>
               <span>{String(i + 1).padStart(2, '0')}</span>
-              <strong>{t.title}</strong>
+              <strong>{t.title}{preview}</strong>
               <span>{t.category}</span>
               {t === current && <Disc3 size={18} />}
             </button>

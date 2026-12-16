@@ -7,7 +7,7 @@ export const profile = {
   about:
     'I’m a composer and producer working primarily in FL Studio. My music draws on dance-pop and electronic production, with a focus on melody and rhythm.',
   approach:
-    'I like exploring how a melody changes when I move it from piano to synth, or when a different bassline shifts the feel of the same few notes.',
+    '',
   contact:
     'For composer and producer roles, game audio opportunities, or other professional inquiries, please email me.',
 }
@@ -35,9 +35,8 @@ function track(
 }
 
 export const tracks: Track[] = [
-  track('the-long-way-home', 'Piano n Guitar', 'Video Game Music', { bpm: 122 }),
-  track('pink-skies', 'Uplifting Dance-Pop', 'Dance & Pop', { bpm: 147 }),
   track('redline', 'High-Energy Club EDM', 'Electronic', { bpm: 149 }),
+  track('pink-skies', 'Uplifting Dance-Pop', 'Dance & Pop', { bpm: 147 }),
   track('lantern-wood', 'Mysterious Game Theme', 'Video Game Music', { bpm: 143 }),
   track('mirrorball', 'Disco-Inspired', 'Dance & Pop', { bpm: 120 }),
   track('fault-line', 'Dubstep-Inspired EDM', 'Electronic', { bpm: 135 }),
@@ -49,6 +48,18 @@ export const tracks: Track[] = [
   track('cherry-crush', 'Melodic Dance-Pop', 'Dance & Pop', { bpm: 118 }),
   track('concrete-rhythm', 'Old-School Electro & Techno', 'Electronic', { bpm: 124 }),
   track('tidal-rush', 'Electronic Game Theme', 'Video Game Music', { bpm: 155 }),
+  track('the-long-way-home', 'Piano n Guitar', 'Video Game Music', { bpm: 122 }),
 ]
 
-export const asset = (path: string) => import.meta.env.BASE_URL + path
+export function asset(path: string) {
+  if (location.protocol !== 'file:') return import.meta.env.BASE_URL + path
+  // The offline preview embeds MP3s because file URLs cannot be fetched for decoding.
+  const embedded = document.getElementById('audio/' + path)
+  if (!embedded) return './public/' + path
+  if (!embedded.dataset.url) {
+    const bytes = Uint8Array.from(atob(embedded.textContent || ''), c => c.charCodeAt(0))
+    embedded.dataset.url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }))
+    embedded.textContent = ''
+  }
+  return embedded.dataset.url
+}
